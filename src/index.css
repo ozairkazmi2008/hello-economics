@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --font-serif: 'Newsreader', serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --color-forest-50: #f2f8f5;
+  --color-forest-100: #dfeee6;
+  --color-forest-200: #c0ddcf;
+  --color-forest-300: #95c4af;
+  --color-forest-400: #65a58b;
+  --color-forest-500: #42876d;
+  --color-forest-600: #316c56;
+  --color-forest-700: #275645;
+  --color-forest-800: #214539;
+  --color-forest-900: #1c3930;
+  --color-forest-950: #0f201b;
+
+  --color-paper: #FAF9F6;
+  --color-charcoal: #1E2421;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #FAF9F6;
+  color: #1E2421;
+}
+
+.dark body {
+  background-color: #111614;
+  color: #E6ECE9;
+}
+
+.editorial-heading {
+  font-family: 'Newsreader', serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #95c4af;
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #275645;
+}
+
+.formula-box {
+  background: linear-gradient(135deg, #f2f8f5 0%, #ffffff 100%);
+  border-left: 4px solid #316c56;
+}
+.dark .formula-box {
+  background: linear-gradient(135deg, #16221e 0%, #1a2823 100%);
+  border-left: 4px solid #42876d;
+}
+
+.blue-formula-box {
+  background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%);
+  border: 1px solid #bfdbfe;
+}
+.dark .blue-formula-box {
+  background: linear-gradient(135deg, #0f1d32 0%, #162235 100%);
+  border: 1px solid #1e3a5f;
+}
+
+mark.search-highlight {
+  background-color: #fde047;
+  color: #1E2421;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+svg text {
+  user-select: none;
+}
+
+@media print {
+  header,
+  aside,
+  #back-to-top,
+  #toast-container,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  article,
+  section {
+    break-inside: avoid-page;
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
+  }
+}
