@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, ErrorInfo, ReactNode, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -18,8 +18,52 @@ import { ChapterModule } from './types/textbook';
 import { LegacyChapters123 } from './components/LegacyChapters123';
 import { Chapter4View } from './chapters/chapter4/Chapter4View';
 import { Chapter5View } from './chapters/chapter5/Chapter5View';
-import { IedApp } from './ied/IedApp';
 import { ALL_IED_LESSONS } from './ied/data/iedLessonsIndex';
+
+const IedApp = lazy(() =>
+  import('./ied/IedApp').then((m) => ({ default: m.IedApp }))
+);
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+}
+
+class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Handled gracefully via fallback UI
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-[#f8f9f7] dark:bg-[#101513] p-6">
+          <div className="max-w-md w-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-6 text-center space-y-4 shadow-sm">
+            <h1 className="text-xl font-bold text-stone-900 dark:text-white">
+              Something went wrong
+            </h1>
+            <p className="text-sm text-stone-600 dark:text-stone-400">
+              Please reload the page to restore your Economics study workspace.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold"
+            >
+              Reload Platform
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 import { IED_COMPARISONS, IED_DEFINITIONS } from './ied/data/iedLibraries';
 import { IED_EIGHT_CHAPTERS, IED_SIX_MARK_ANSWERS } from './platform/data/iedMasterData';
 import {
@@ -132,6 +176,14 @@ interface ContinueState {
 }
 
 export default function App() {
+  return (
+    <AppErrorBoundary>
+      <AppShell />
+    </AppErrorBoundary>
+  );
+}
+
+function AppShell() {
   // Completed & Bookmarked state (preserved keys)
   const [completedSections, setCompletedSections] = useState<Set<string>>(() => {
     try {
@@ -898,7 +950,7 @@ export default function App() {
         onRemoveGlobalBookmark={toggleGlobalBookmark}
         legacyMacroBookmarks={legacyMacroBookmarkList}
         onRemoveLegacyMacroBookmark={toggleBookmark}
-        onJumpToBookmark={(book, kind, targetId) => {
+        onJumpToBookmark={(book, kind, targetId, chapterNum) => {
           if (book === 'macro') {
             if (kind === 'legacy-topic' && targetId) {
               openMacroSection('learn', targetId);
@@ -910,7 +962,9 @@ export default function App() {
               openMacroSection('revision');
             }
           } else {
-            if (kind === 'six-mark' || kind === 'question') {
+            if (kind === 'topic') {
+              openIedSection('learn', chapterNum || null);
+            } else if (kind === 'six-mark' || kind === 'question') {
               openIedSection('question-bank');
             } else if (kind === 'diagram') {
               openIedSection('practical');
@@ -1017,7 +1071,7 @@ export default function App() {
                 >
                   <Bookmark className="w-3.5 h-3.5 text-amber-500 fill-current" />
                   <span className="hidden sm:inline">Bookmarks</span>
-                  <span className="px-1.5 py-0.2 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-mono text-[11px] font-bold">
+                  <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-mono text-[11px] font-bold">
                     {totalBookmarkCount}
                   </span>
                 </button>
@@ -1282,22 +1336,31 @@ export default function App() {
           VIEW 2: INDIAN ECONOMIC DEVELOPMENT SYSTEM
       ============================================================ */}
       {activeBook === 'ied' && (
-        <IedApp
-          isDark={isDark}
-          onToggleDark={() => setIsDark((d) => !d)}
-          onBackToMainHome={() => {
-            setActiveBook('home');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onSwitchToMacro={() => openMacroSection('learn')}
-          globalBookmarks={globalBookmarks}
-          globalBookmarkedIds={globalBookmarkedIds}
-          onToggleGlobalBookmark={toggleGlobalBookmark}
-          performances={performances}
-          onRecordPerformance={recordPerformance}
-          initialSection={iedNav.section}
-          initialChapter={iedNav.chapter}
-        />
+        <Suspense
+          fallback={
+            <div className="min-h-screen flex items-center justify-center bg-[#f8f9f7] dark:bg-[#101513] text-sm font-semibold text-teal-800 dark:text-teal-300">
+              Loading Indian Economic Development...
+            </div>
+          }
+        >
+          <IedApp
+            isDark={isDark}
+            onToggleDark={() => setIsDark((d) => !d)}
+            onBackToMainHome={() => {
+              setActiveBook('home');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onSwitchToMacro={() => openMacroSection('learn')}
+            onOpenBookmarks={() => setBookmarksOpen(true)}
+            globalBookmarks={globalBookmarks}
+            globalBookmarkedIds={globalBookmarkedIds}
+            onToggleGlobalBookmark={toggleGlobalBookmark}
+            performances={performances}
+            onRecordPerformance={recordPerformance}
+            initialSection={iedNav.section}
+            initialChapter={iedNav.chapter}
+          />
+        </Suspense>
       )}
 
       {/* ============================================================
@@ -1975,21 +2038,22 @@ export default function App() {
           </div>
         </footer>
 
-        {/* Back to Top Button */}
-        {showBackToTop && (
-          <button
-            id="back-to-top"
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            aria-label="Back to Top"
-            className="fixed bottom-5 left-5 z-40 p-3 rounded-2xl bg-forest-700 hover:bg-forest-800 text-white shadow-lg transition"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-            </svg>
-          </button>
-        )}
       </div>
+
+      {/* Global Back to Top Button */}
+      {showBackToTop && (
+        <button
+          id="back-to-top"
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Back to Top"
+          className="fixed bottom-5 left-5 z-40 p-3 rounded-2xl bg-forest-700 hover:bg-forest-800 text-white shadow-lg transition"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+          </svg>
+        </button>
+      )}
     </>
   );
 }

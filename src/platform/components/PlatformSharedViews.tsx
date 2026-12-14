@@ -221,7 +221,26 @@ export const UnifiedQuestionBankSection: React.FC<SharedProps> = ({
           </div>
 
           <div className="space-y-3">
-            {filtered.map((q) => {
+            {filtered.length === 0 ? (
+              <div className="bg-white dark:bg-stone-900 rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 p-8 text-center space-y-3">
+                <div className="text-sm font-semibold text-stone-700 dark:text-stone-300">
+                  No questions match your selected filters.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChapterFilter('all');
+                    setMarksFilter('all');
+                    setTypeFilter('all');
+                    setSearch('');
+                  }}
+                  className="px-4 py-2 rounded-xl bg-indigo-700 text-white text-xs font-bold hover:bg-indigo-800 transition"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            ) : (
+              filtered.map((q) => {
               const shown = revealed.has(q.id);
               const isBm = bookmarkedIds.has(q.id);
               return (
@@ -316,7 +335,8 @@ export const UnifiedQuestionBankSection: React.FC<SharedProps> = ({
                   )}
                 </div>
               );
-            })}
+            })
+            )}
           </div>
         </div>
       )}

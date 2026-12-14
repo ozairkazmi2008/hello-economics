@@ -125,7 +125,13 @@ export const UnifiedMockTestEngine: React.FC<UnifiedMockTestEngineProps> = ({
   useEffect(() => {
     if (!timerRunning || submitted) return;
     const t = setInterval(() => {
-      setTimerSecs((s) => (s > 0 ? s - 1 : 0));
+      setTimerSecs((s) => {
+        if (s <= 1) {
+          setTimerRunning(false);
+          return 0;
+        }
+        return s - 1;
+      });
     }, 1000);
     return () => clearInterval(t);
   }, [timerRunning, submitted]);

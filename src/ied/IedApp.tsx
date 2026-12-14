@@ -5,7 +5,6 @@ import {
   Bookmark,
   BookOpen,
   Calculator,
-  CheckCircle2,
   ClipboardCheck,
   FileText,
   FlipHorizontal,
@@ -60,6 +59,7 @@ interface IedAppProps {
   onToggleDark: () => void;
   onBackToMainHome: () => void;
   onSwitchToMacro: () => void;
+  onOpenBookmarks?: () => void;
   globalBookmarks: BookmarkEntry[];
   globalBookmarkedIds: Set<string>;
   onToggleGlobalBookmark: (entry: BookmarkEntry) => void;
@@ -80,6 +80,8 @@ export const IedApp: React.FC<IedAppProps> = ({
   onToggleDark,
   onBackToMainHome,
   onSwitchToMacro,
+  onOpenBookmarks,
+  globalBookmarks,
   globalBookmarkedIds,
   onToggleGlobalBookmark,
   performances,
@@ -190,6 +192,7 @@ export const IedApp: React.FC<IedAppProps> = ({
 
   const toggleBookmark = (lessonId: number) => {
     const lesson = ALL_IED_LESSONS.find((l) => l.id === lessonId);
+    const ch = IED_EIGHT_CHAPTERS.find((c) => c.lessonIds.includes(lessonId));
     if (lesson) {
       onToggleGlobalBookmark({
         id: `ied-lesson-${lessonId}`,
@@ -197,6 +200,7 @@ export const IedApp: React.FC<IedAppProps> = ({
         kind: 'topic',
         title: `IED Lesson ${lesson.id}: ${lesson.title}`,
         subtitle: lesson.subtitle,
+        chapterNum: ch?.chapterNum,
       });
     }
     setBookmarkedLessons((prev) => {
@@ -417,6 +421,18 @@ export const IedApp: React.FC<IedAppProps> = ({
             >
               Switch to Macro
             </button>
+
+            {onOpenBookmarks && (
+              <button
+                type="button"
+                onClick={onOpenBookmarks}
+                title="Saved Bookmarks"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:border-amber-500 transition"
+              >
+                <Bookmark className="w-3.5 h-3.5 text-amber-500 fill-current" />
+                <span className="font-mono text-[11px] font-bold">{globalBookmarks.length}</span>
+              </button>
+            )}
 
             <div className="hidden lg:flex items-center gap-2 bg-stone-100 dark:bg-stone-800 px-3 py-1.5 rounded-xl">
               <div className="w-14 h-2 bg-stone-300 dark:bg-stone-700 rounded-full overflow-hidden">

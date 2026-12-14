@@ -117,7 +117,24 @@ export const SixMarkEngineView: React.FC<SixMarkEngineViewProps> = ({
       </div>
 
       <div className="space-y-6">
-        {filtered.map((item) => {
+        {filtered.length === 0 ? (
+          <div className="bg-white dark:bg-stone-900 rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 p-8 text-center space-y-3">
+            <div className="text-sm font-semibold text-stone-700 dark:text-stone-300">
+              No 6-mark model answers match your search or chapter filter.
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setChapterFilter('all');
+                setSearch('');
+              }}
+              className="px-4 py-2 rounded-xl bg-indigo-700 text-white text-xs font-bold hover:bg-indigo-800 transition"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+          filtered.map((item) => {
           const isHidden = practiceHidden.has(item.id);
           const isBm = bookmarkedIds?.has(item.id) ?? false;
 
@@ -298,7 +315,8 @@ export const SixMarkEngineView: React.FC<SixMarkEngineViewProps> = ({
               )}
             </article>
           );
-        })}
+        })
+        )}
       </div>
     </div>
   );
